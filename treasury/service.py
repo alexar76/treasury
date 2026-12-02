@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import hmac
 import ipaddress
+import math
 import os
 import sys
 from typing import Any
@@ -26,7 +27,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from oracle_core.app import client_key
 from oracle_core.ratelimit import RateLimiter
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from momus.config import crypto_enabled, is_prod
 from momus.economics import BountyLedger, KeyRing, PayoutGate
@@ -35,10 +36,25 @@ from momus.findings import Evidence, Finding, Verdict
 from treasury import __version__
 
 
+def _usd_amount(value: Any) -> float:
+    try:
+        amount = float(value)
+    except (TypeError, ValueError, OverflowError):
+        raise HTTPException(status_code=400, detail="expected a finite nonnegative USD amount") from None
+    if isinstance(value, bool) or not math.isfinite(amount) or amount < 0:
+        raise HTTPException(status_code=400, detail="expected a finite nonnegative USD amount")
+    return amount
+
+
 class AuthorizeRequest(BaseModel):
     finding: dict[str, Any]
     verdicts: list[dict[str, Any]] = Field(default_factory=list)
     deposit_posted_usd: float = 0.0
+
+    @field_validator("deposit_posted_usd", mode="before")
+    @classmethod
+    def valid_deposit(cls, value: Any) -> float:
+        return _usd_amount(value)
 
 
 def _finding_from_dict(d: dict[str, Any]) -> Finding:
@@ -244,7 +260,7 @@ def build_app() -> FastAPI:
         supplied = (request.headers.get("x-treasury-client") or "").strip()
         # Constant-time: this token authorizes a payout authorization on the service that
         # holds the Treasury key.
-        if not hmac.compare_digest(supplied, client_token):
+        if not hmac.compare_digest(supplied.encode(), client_token.encode()):
             raise HTTPException(status_code=403, detail="treasury client token required")
 
     def _require_known_scanner(finding: dict[str, Any]) -> None:
@@ -316,12 +332,11 @@ def build_app() -> FastAPI:
         """Operator adds simulated budget. Money enters the vault only here or via a forfeited
         deposit, so it is gated exactly like the payout routes."""
         _require_client(request)
-        try:
-            amount = float((body or {}).get("amount_usd") or 0)
-        except (TypeError, ValueError):
-            raise HTTPException(status_code=400, detail="amount_usd must be a number") from None
-        if amount <= 0:
+        amount = _usd_amount(body.get("amount_usd", 0))
+        if round(amount, 6) <= 0:
             raise HTTPException(status_code=400, detail="amount_usd must be positive")
+        if not math.isfinite(vault.balance + amount):
+            raise HTTPException(status_code=400, detail="amount_usd exceeds the vault balance range")
         tx = vault.fund(amount, note=str((body or {}).get("note") or ""))
         return {"transaction": tx.to_dict(), "state": vault.state()}
 
@@ -331,11 +346,8 @@ def build_app() -> FastAPI:
         cover it, which is what stops two claims spending the same dollar."""
         _require_client(request)
         fid = str((body or {}).get("finding_id") or "").strip()
-        try:
-            amount = float((body or {}).get("amount_usd") or 0)
-        except (TypeError, ValueError):
-            raise HTTPException(status_code=400, detail="amount_usd must be a number") from None
-        if not fid or amount <= 0:
+        amount = _usd_amount(body.get("amount_usd", 0))
+        if not fid or round(amount, 6) <= 0:
             raise HTTPException(status_code=400, detail="finding_id and a positive amount_usd required")
         ok, why, tx = vault.reserve(fid, amount)
         return {"reserved": ok, "reason": why,

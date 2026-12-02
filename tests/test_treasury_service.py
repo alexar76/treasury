@@ -48,6 +48,45 @@ def treasury_client(tmp_path, monkeypatch, local_http_opt_in):
 
 
 @pytest.mark.asyncio
+async def test_momus_client_authenticates_and_holds_an_unconfirmed_refund(treasury_client, monkeypatch):
+    from momus.bounty import TreasuryClient
+    from momus.findings import FindingSigner
+
+    client, _, keydir = treasury_client
+    finding = _finding(FindingSigner(keydir + "/scanner.key"))
+    monkeypatch.setenv("TREASURY_CLIENT_TOKEN", "test-token")
+    monkeypatch.setenv("MOMUS_TREASURY_URL", "https://treasury.example")
+    payer = TreasuryClient()
+    real_client = httpx.AsyncClient
+    requests = []
+
+    def reply(request):
+        requests.append((request.url.path, request.headers.get("x-treasury-client")))
+        return httpx.Response(503)
+
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kwargs: real_client(transport=httpx.MockTransport(reply), **kwargs))
+    async with client:
+        assert (await payer.authorize(finding, [], deposit_posted_usd=25))["state"] == "refused"
+        result = await payer.adjudicate_deposit(finding, [], deposit_posted_usd=25)
+        assert result["ruling"] == "held" and result["forfeited_usd"] == result["refunded_usd"] == 0
+        await TreasuryClient("https://other.example").adjudicate_deposit(finding, [], deposit_posted_usd=25)
+    assert requests == [("/authorize", "test-token"), ("/deposit", "test-token"), ("/deposit", None)]
+
+
+@pytest.mark.asyncio
+async def test_invalid_amounts_leave_the_journals_untouched(treasury_client):
+    client, _, _ = treasury_client
+    async with client as c:
+        for value in ("NaN", "1e999", -1, True):
+            for path in ("/vault/fund", "/vault/reserve"):
+                assert (await c.post(path, json={"amount_usd": value, "finding_id": "test"})).status_code == 400
+            for path in ("/authorize", "/deposit", "/explain"):
+                assert (await c.post(path, json={"finding": {}, "deposit_posted_usd": value})).status_code == 400
+        assert (await c.get("/vault/journal")).json()["transactions"] == []
+        assert (await c.get("/ledger")).json()["count"] == 0
+
+
+@pytest.mark.asyncio
 async def test_health_exposes_treasury_pubkey_only(treasury_client):
     client, _ext, _ = treasury_client
     async with client as c:
