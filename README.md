@@ -259,7 +259,7 @@ verification script, not just configured.
 | `TREASURY_VAULT_PATH` | the vault's append-only journal | `<data>/uni_vault.jsonl` |
 | `TREASURY_PORT` | listen port | `9401` |
 | `TREASURY_WRITE_RATE_LIMIT` | per-caller rate limit on write routes | `30` |
-| `TREASURY_CORS_ORIGINS` | allowed origins | `*` |
+| `TREASURY_CORS_ORIGINS` | allowed origins, comma-separated | none (no cross-origin access) |
 | `AIFACTORY_PROD` | arms the fail-closed branches | unset |
 | `AIFACTORY_CRYPTO_ENABLED` | ecosystem-wide crypto master switch — **not** enough to pay on-chain | `0` |
 | `MOMUS_BOUNTY_ONCHAIN` · `MOMUS_BOUNTY_CHAIN` · `MOMUS_BOUNTY_SPLITTER` | the separate on-chain opt-in, its chain, and the deployed splitter address | unset |
@@ -274,7 +274,7 @@ a scanner private key, and the `KeyRing` guard refuses `scanner == treasury` reg
 ## Tests
 
 ```bash
-cd treasury && pytest -q      # 5 tests
+cd treasury && pytest -q      # 25 tests
 ```
 
 The suite exercises the properties, not the plumbing: `/health` exposes the treasury public key and

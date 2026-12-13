@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **No cross-origin access by default.** `TREASURY_CORS_ORIGINS` used to default to `*`. It now defaults to no
+  origins, and no CORS headers are sent unless it names some. The MOMUS site reads `/treasury/health` and
+  `/treasury/ledger` through its own edge (same origin), so nothing that worked needs it. Allowed methods are GET and
+  POST. Test: `test_no_cross_origin_access_unless_origins_are_named`.
+- README: the test count read 5; it is 25.
+
 ## [0.1.5] - 2026-11-11
 
 ### Fixed

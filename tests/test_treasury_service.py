@@ -357,3 +357,19 @@ async def test_explain_is_a_dry_run_and_authorize_still_pays(treasury_client, tm
         assert dec["state"] == "paid", dec["reasons"]
         vs = (await c.get("/vault")).json()
         assert vs["balance_usd"] == 150.0 and vs["reserved_usd"] == 0.0
+
+
+@pytest.mark.asyncio
+async def test_no_cross_origin_access_unless_origins_are_named(treasury_client, monkeypatch):
+    client, _, _ = treasury_client
+    r = await client.get("/health", headers={"Origin": "https://evil.example"})
+    assert "access-control-allow-origin" not in {k.lower() for k in r.headers}
+
+    monkeypatch.setenv("TREASURY_CORS_ORIGINS", "https://momus.modelmarket.dev")
+    from treasury import service as svc
+    app = svc.build_app()
+    c2 = httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://localhost")
+    ok = await c2.get("/health", headers={"Origin": "https://momus.modelmarket.dev"})
+    assert ok.headers.get("access-control-allow-origin") == "https://momus.modelmarket.dev"
+    bad = await c2.get("/health", headers={"Origin": "https://evil.example"})
+    assert "access-control-allow-origin" not in {k.lower() for k in bad.headers}

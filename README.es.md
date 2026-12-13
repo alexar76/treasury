@@ -268,7 +268,7 @@ verificación de producción, no está solo configurado.
 | `TREASURY_VAULT_PATH` | el diario de solo adición de la bóveda | `<data>/uni_vault.jsonl` |
 | `TREASURY_PORT` | puerto de escucha | `9401` |
 | `TREASURY_WRITE_RATE_LIMIT` | límite de tasa por llamante en las rutas de escritura | `30` |
-| `TREASURY_CORS_ORIGINS` | orígenes permitidos | `*` |
+| `TREASURY_CORS_ORIGINS` | orígenes permitidos, separados por comas | ninguno (sin acceso desde otros orígenes) |
 | `AIFACTORY_PROD` | arma las ramas fail-closed | sin definir |
 | `AIFACTORY_CRYPTO_ENABLED` | interruptor maestro de la cripto para todo el ecosistema — **no** basta para pagar on-chain | `0` |
 | `MOMUS_BOUNTY_ONCHAIN` · `MOMUS_BOUNTY_CHAIN` · `MOMUS_BOUNTY_SPLITTER` | la activación on-chain aparte, su cadena y la dirección del splitter desplegado | sin definir |
@@ -284,7 +284,7 @@ hallazgo. La Treasury nunca tiene una clave privada de escáner, y la guarda `Ke
 ## Pruebas
 
 ```bash
-cd treasury && pytest -q      # 5 tests
+cd treasury && pytest -q      # 25 tests
 ```
 
 La suite ejercita las propiedades, no la fontanería: `/health` expone la clave pública de la tesorería

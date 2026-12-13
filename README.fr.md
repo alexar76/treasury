@@ -269,7 +269,7 @@ vérification de production, pas seulement configuré.
 | `TREASURY_VAULT_PATH` | le journal en ajout seul du coffre | `<data>/uni_vault.jsonl` |
 | `TREASURY_PORT` | port d'écoute | `9401` |
 | `TREASURY_WRITE_RATE_LIMIT` | limite de débit par appelant sur les routes d'écriture | `30` |
-| `TREASURY_CORS_ORIGINS` | origines autorisées | `*` |
+| `TREASURY_CORS_ORIGINS` | origines autorisées, séparées par des virgules | aucune (pas d'accès depuis d'autres origines) |
 | `AIFACTORY_PROD` | arme les branches fail-closed | non défini |
 | `AIFACTORY_CRYPTO_ENABLED` | interrupteur crypto principal de tout l'écosystème — **pas** suffisant pour payer on-chain | `0` |
 | `MOMUS_BOUNTY_ONCHAIN` · `MOMUS_BOUNTY_CHAIN` · `MOMUS_BOUNTY_SPLITTER` | le consentement on-chain distinct, sa chaîne, et l'adresse du splitter déployé | non défini |
@@ -285,7 +285,7 @@ refuse `scanner == treasury` dans tous les cas.
 ## Tests
 
 ```bash
-cd treasury && pytest -q      # 5 tests
+cd treasury && pytest -q      # 25 tests
 ```
 
 La suite éprouve les propriétés, pas la plomberie : `/health` expose la clé publique de la trésorerie

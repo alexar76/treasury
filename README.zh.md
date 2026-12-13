@@ -234,7 +234,7 @@ cd treasury && pip install -e ../oracles/core -e ../momus -e ".[dev]" && python 
 | `TREASURY_VAULT_PATH` | 资金库的只追加日志 | `<data>/uni_vault.jsonl` |
 | `TREASURY_PORT` | 监听端口 | `9401` |
 | `TREASURY_WRITE_RATE_LIMIT` | 写路由上按调用方计的限流 | `30` |
-| `TREASURY_CORS_ORIGINS` | 允许的来源 | `*` |
+| `TREASURY_CORS_ORIGINS` | 允许的来源（逗号分隔） | 无（不允许跨源访问） |
 | `AIFACTORY_PROD` | 启用 fail-closed 分支 | 未设置 |
 | `AIFACTORY_CRYPTO_ENABLED` | 全生态加密总开关 —— **不**足以在链上付款 | `0` |
 | `MOMUS_BOUNTY_ONCHAIN` · `MOMUS_BOUNTY_CHAIN` · `MOMUS_BOUNTY_SPLITTER` | 独立的链上启用开关、它的链，以及已部署的 splitter 地址 | 未设置 |
@@ -249,7 +249,7 @@ cd treasury && pip install -e ../oracles/core -e ../momus -e ".[dev]" && python 
 ## 测试
 
 ```bash
-cd treasury && pytest -q      # 5 tests
+cd treasury && pytest -q      # 25 tests
 ```
 
 这套测试检验的是各项性质，而不是管道：`/health` 暴露金库公钥而不暴露任何机密；一份有效的 HIGH 主张

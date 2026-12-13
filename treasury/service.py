@@ -223,8 +223,12 @@ def build_app() -> FastAPI:
 
     app = FastAPI(title="MOMUS Treasury", version=__version__,
                   description="The separate payer role for MOMUS red-team bounties.")
-    origins = [o.strip() for o in os.environ.get("TREASURY_CORS_ORIGINS", "*").split(",") if o.strip()] or ["*"]
-    app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["*"], allow_headers=["*"])
+    # No cross-origin access unless TREASURY_CORS_ORIGINS names the origins. The MOMUS site reads /treasury/health
+    # and /treasury/ledger through its own edge (same origin), and the service listens on loopback, so no page needs
+    # it; the default used to be "*" (2026-12 review).
+    origins = [o.strip() for o in os.environ.get("TREASURY_CORS_ORIGINS", "").split(",") if o.strip()]
+    if origins:
+        app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"], allow_headers=["*"])
 
     # ── Caller authentication for the WRITE routes ────────────────────────────
     # The Treasury holds the only key that can release a bounty, and it sits on the shared
