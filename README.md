@@ -3,12 +3,11 @@
 <!-- aicom-readme-badges -->
 <p align="center">
   <a href="https://github.com/alexar76/treasury/actions/workflows/ci.yml"><img src="https://github.com/alexar76/treasury/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="https://alexar76.github.io/treasury/"><img src="https://raw.githubusercontent.com/alexar76/treasury/refs/heads/main/docs/badges/landing.svg" alt="Landing" /></a>
-  <a href="https://github.com/alexar76/momus"><img src="https://raw.githubusercontent.com/alexar76/treasury/refs/heads/main/docs/badges/momus.svg" alt="Pays MOMUS findings" /></a>
-  <img src="https://raw.githubusercontent.com/alexar76/treasury/refs/heads/main/docs/badges/python.svg" alt="Python >=3.11" />
-  <img src="https://raw.githubusercontent.com/alexar76/treasury/refs/heads/main/docs/badges/docker.svg" alt="Docker ready" />
-  <img src="https://raw.githubusercontent.com/alexar76/treasury/refs/heads/main/docs/badges/separation.svg" alt="Separation of duties" />
-  <a href="https://github.com/alexar76/treasury/blob/main/LICENSE"><img src="https://raw.githubusercontent.com/alexar76/treasury/refs/heads/main/docs/badges/license.svg" alt="License: MIT" /></a>
+  <a href="https://github.com/alexar76/momus"><img src="docs/badges/momus.svg" alt="Pays MOMUS findings" /></a>
+  <img src="docs/badges/separation.svg" alt="Duties separated" />
+  <img src="docs/badges/python.svg" alt="Python >=3.11" />
+  <img src="docs/badges/docker.svg" alt="Docker ready" />
+  <a href="https://github.com/alexar76/treasury/blob/main/LICENSE"><img src="docs/badges/license.svg" alt="License: MIT" /></a>
 </p>
 <!-- /aicom-readme-badges -->
 
